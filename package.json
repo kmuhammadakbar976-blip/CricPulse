@@ -1,0 +1,20 @@
+{
+  "name": "cricpulse",
+  "version": "1.0.0",
+  "description": "CricPulse - Cricket Information, Live Streaming & Match Intelligence Offline Desktop Platform",
+  "main": "desktop/main.js",
+  "scripts": {
+    "setup": "npm install && npm --prefix backend install && npm --prefix frontend install",
+    "build": "npm --prefix frontend run build",
+    "server": "node backend/server.js",
+    "dev:backend": "node --watch backend/server.js",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "desktop": "electron .",
+    "start": "npm run build && electron .",
+    "seed": "node backend/scripts/seed.js",
+    "test:backend": "node backend/tests/api.test.js"
+  },
+  "dependencies": {
+    "electron": "^34.2.0"
+  }
+}
