@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
+import Home from './pages/Home.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -7,7 +8,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<ComingSoon title="Home" />} />
+        <Route index element={<Home />} />
         <Route path="live" element={<ComingSoon title="Live scores" />} />
         <Route path="matches" element={<ComingSoon title="Matches" />} />
         <Route path="match/:id" element={<ComingSoon title="Match centre" />} />
