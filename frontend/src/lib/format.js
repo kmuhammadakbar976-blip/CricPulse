@@ -13,13 +13,14 @@ export function fmtOvers(overs) {
 }
 
 export function inningsFor(match, teamId) {
-  const list = match?.innings || [];
-  if (!teamId) return null;
-  return list.find((i) => String(i.batting_team_id) === String(teamId)) || null;
+  const list = Array.isArray(match?.innings) ? match.innings : [];
+  if (!teamId) return [];
+  return list.filter((i) => String(i.batting_team_id) === String(teamId));
 }
 
 export function teamScoreText(match, teamId) {
-  const inn = inningsFor(match, teamId);
+  const list = inningsFor(match, teamId);
+  const inn = list[list.length - 1];
   if (!inn) return match?.status === 'upcoming' ? '—' : 'Yet to bat';
   return `${fmtScore(inn)} (${fmtOvers(inn.overs_decimal)} ov)`;
 }

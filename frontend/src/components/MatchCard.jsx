@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import TeamBadge from './TeamBadge.jsx';
 import { fmtOvers, inningsFor, teamScoreText } from '../lib/format.js';
@@ -46,12 +46,14 @@ function TeamLine({ match, side }) {
 
 export default function MatchCard({ match }) {
   const venue = [match.venue_name, match.venue_city].filter(Boolean).join(', ');
+  const c1 = match.team1_color || 'var(--accent)';
+  const c2 = match.team2_color || 'var(--straw)';
   return (
     <Link to={`/match/${match.id}`} className={`mcard is-${match.status}`}>
       <span
         className="mcard-kit"
         aria-hidden="true"
-        style={{ background: `linear-gradient(90deg, ${match.team1_color || 'var(--accent)'} 50%, ${match.team2_color || 'var(--straw)'} 50%)` }}
+        style={{ background: `linear-gradient(90deg, ${c1} 50%, ${c2} 50%)` }}
       />
       <div className="mcard-top">
         <span className="badge">{match.format}</span>
