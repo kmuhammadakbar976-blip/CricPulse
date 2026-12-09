@@ -8,6 +8,8 @@ import Teams from './pages/Teams.jsx';
 import TeamDetail from './pages/TeamDetail.jsx';
 import Players from './pages/Players.jsx';
 import PlayerDetail from './pages/PlayerDetail.jsx';
+import News from './pages/News.jsx';
+import NewsArticle from './pages/NewsArticle.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -23,8 +25,8 @@ export default function App() {
         <Route path="teams/:id" element={<TeamDetail />} />
         <Route path="players" element={<Players />} />
         <Route path="players/:id" element={<PlayerDetail />} />
-        <Route path="news" element={<ComingSoon title="News" />} />
-        <Route path="news/:id" element={<ComingSoon title="Article" />} />
+        <Route path="news" element={<News />} />
+        <Route path="news/:id" element={<NewsArticle />} />
         <Route path="streams" element={<ComingSoon title="Streams" />} />
         <Route path="admin" element={<ComingSoon title="Admin console" />} />
         <Route path="*" element={<NotFound />} />
