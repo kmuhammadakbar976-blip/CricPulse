@@ -1,0 +1,162 @@
+/* ---------- Live score cards ---------- */
+.lcard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 18px;
+}
+.lcard {
+  display: grid;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: repeating-linear-gradient(104deg, var(--turf-a) 0 70px, var(--turf-b) 70px 140px);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.lcard-main {
+  display: grid;
+  gap: 12px;
+  padding: 20px 22px 16px;
+  background: linear-gradient(180deg, var(--hero-shade), transparent);
+}
+.lc-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lc-tour {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.lc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  opacity: 0.85;
+}
+.lc-row.is-batting {
+  opacity: 1;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.lc-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+}
+.lc-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--text-dim);
+}
+.lc-score span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.lc-score b {
+  font-size: 26px;
+  font-weight: 600;
+}
+.lc-score .is-current {
+  color: var(--text);
+}
+.lc-score .is-current b {
+  font-size: 32px;
+}
+.lc-score small {
+  font-size: 13px;
+  color: var(--text-faint);
+}
+.lc-line {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.lc-chase {
+  height: 5px;
+  margin-top: -4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  overflow: hidden;
+}
+.lc-chase span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.8s var(--ease);
+}
+.lc-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lc-stats div {
+  display: grid;
+  gap: 1px;
+  min-width: 82px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+}
+.lc-stats span {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.lc-stats b {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.lc-stats .is-behind b {
+  color: var(--lose);
+}
+.lc-stats .is-ahead b {
+  color: var(--win);
+}
+.lc-venue {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.lc-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 22px 18px;
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 520px) {
+  .lcard-grid {
+    grid-template-columns: 1fr;
+  }
+  .lcard-main {
+    padding: 16px 14px 12px;
+  }
+  .lc-actions {
+    padding: 10px 14px 14px;
+  }
+  .lc-name {
+    font-size: 19px;
+  }
+}
