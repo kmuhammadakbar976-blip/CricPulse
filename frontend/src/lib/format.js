@@ -68,3 +68,14 @@ export function readableOn(hex) {
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return lum > 0.52 ? '#08130d' : '#f4faf6';
 }
+
+export function fmtDay(dateStr) {
+  if (!dateStr) return 'TBD';
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return String(dateStr);
+  return d.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+}
