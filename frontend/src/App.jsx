@@ -3,6 +3,7 @@ import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import Live from './pages/Live.jsx';
 import Matches from './pages/Matches.jsx';
+import MatchCentre from './pages/MatchCentre.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -13,7 +14,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="live" element={<Live />} />
         <Route path="matches" element={<Matches />} />
-        <Route path="match/:id" element={<ComingSoon title="Match centre" />} />
+        <Route path="match/:id" element={<MatchCentre />} />
         <Route path="teams" element={<ComingSoon title="Teams" />} />
         <Route path="teams/:id" element={<ComingSoon title="Team profile" />} />
         <Route path="players" element={<ComingSoon title="Players" />} />

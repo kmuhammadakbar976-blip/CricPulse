@@ -31,7 +31,7 @@ function PitchArt() {
   );
 }
 
-function ScoreRow({ match, side, current }) {
+export function ScoreRow({ match, side, current }) {
   const id = match[`team${side}_id`];
   const innings = inningsFor(match, id);
   const batting = match.status === 'live' && current && Number(current.batting_team_id) === Number(id);
@@ -54,14 +54,14 @@ function ScoreRow({ match, side, current }) {
             </div>
           ))
         ) : (
-          <span className="sb-yet">{match.status === 'upcoming' ? 'Not started' : 'Yet to bat'}</span>
+          <span className="sb-yet">{match.status === 'upcoming' ? 'Not started' : match.status === 'cancelled' ? '' : 'Yet to bat'}</span>
         )}
       </div>
     </div>
   );
 }
 
-function WinProbability({ match, prob }) {
+export function WinProbability({ match, prob }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     setReady(false);
