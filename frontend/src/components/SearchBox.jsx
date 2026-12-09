@@ -1,26 +1,31 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { Activity, CornerDownLeft, Newspaper, Radio, Search, Trophy, Tv, UserRound, Users, X } from 'lucide-react';
 import { api } from '../api/endpoints.js';
+import '../styles/palette.css';
 
 const GROUPS = [
   {
     key: 'matches',
     label: 'Matches',
+    icon: Activity,
     href: (r) => `/match/${r.id}`,
     title: (r) => r.title,
-    meta: (r) => [r.status, r.format].filter(Boolean).join(', ')
+    meta: (r) => [r.team1_short && r.team2_short ? `${r.team1_short} v ${r.team2_short}` : '', r.format, r.status].filter(Boolean).join(', ')
   },
   {
     key: 'teams',
     label: 'Teams',
+    icon: Users,
     href: (r) => `/teams/${r.id}`,
     title: (r) => r.name,
-    meta: (r) => r.short_name
+    meta: (r) => [r.short_name, r.country].filter(Boolean).join(', ')
   },
   {
     key: 'players',
     label: 'Players',
+    icon: UserRound,
     href: (r) => `/players/${r.id}`,
     title: (r) => r.name,
     meta: (r) => [r.team_short, r.role].filter(Boolean).join(', ')
@@ -28,27 +33,37 @@ const GROUPS = [
   {
     key: 'articles',
     label: 'News',
+    icon: Newspaper,
     href: (r) => `/news/${r.id}`,
     title: (r) => r.title,
     meta: (r) => r.author
   }
 ];
 
-export default function SearchBox() {
+const QUICK_LINKS = [
+  { label: 'Live scores', href: '/live', icon: Radio },
+  { label: 'All matches', href: '/matches', icon: Trophy },
+  { label: 'Teams', href: '/teams', icon: Users },
+  { label: 'Players', href: '/players', icon: UserRound },
+  { label: 'News', href: '/news', icon: Newspaper },
+  { label: 'Streams', href: '/streams', icon: Tv }
+];
+
+function Palette({ onClose }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState(null);
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
   const [failed, setFailed] = useState(false);
-  const wrapRef = useRef(null);
+  const [active, setActive] = useState(0);
   const inputRef = useRef(null);
+  const listRef = useRef(null);
   const navigate = useNavigate();
-  const location = useLocation();
 
-  // Debounced lookup
+  const q = query.trim();
+  const searching = q.length >= 2;
+
+  // Debounced search
   useEffect(() => {
-    const q = query.trim();
-    if (q.length < 2) {
+    if (!searching) {
       setResults(null);
       setFailed(false);
       return undefined;
@@ -64,130 +79,195 @@ export default function SearchBox() {
           setActive(0);
         })
         .catch(() => !cancelled && setFailed(true));
-    }, 250);
+    }, 220);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query]);
+  }, [q, searching]);
 
-  // Flat list so the arrow keys can walk across groups
+  // One flat list drives the keyboard navigation across groups
   const items = useMemo(() => {
+    if (!searching) {
+      return QUICK_LINKS.map((l) => ({ key: l.href, href: l.href, title: l.label, icon: l.icon, group: 'Go to' }));
+    }
     if (!results) return [];
-    return GROUPS.flatMap((g) => (results[g.key] || []).map((row) => ({ group: g, row })));
-  }, [results]);
+    return GROUPS.flatMap((g) =>
+      (Array.isArray(results[g.key]) ? results[g.key] : []).map((row) => ({
+        key: `${g.key}-${row.id}`,
+        href: g.href(row),
+        title: g.title(row),
+        meta: g.meta(row),
+        icon: g.icon,
+        group: g.label
+      }))
+    );
+  }, [searching, results]);
 
-  // Close when the route changes or the user clicks elsewhere
   useEffect(() => {
-    setOpen(false);
-    setQuery('');
-    setResults(null);
-  }, [location.pathname]);
-
-  useEffect(() => {
-    const onDown = (e) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
-    };
-    const onKey = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        inputRef.current?.focus();
-      }
-    };
-    document.addEventListener('mousedown', onDown);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      window.removeEventListener('keydown', onKey);
-    };
+    inputRef.current?.focus();
   }, []);
 
-  const go = (item) => {
+  // Keep the highlighted row in view
+  useEffect(() => {
+    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [active, items]);
+
+  const open = (item) => {
     if (!item) return;
-    navigate(item.group.href(item.row));
+    onClose();
+    navigate(item.href);
   };
 
   const onKeyDown = (e) => {
     if (e.key === 'Escape') {
-      setOpen(false);
-      inputRef.current?.blur();
+      e.preventDefault();
+      onClose();
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setOpen(true);
       setActive((a) => Math.min(a + 1, Math.max(items.length - 1, 0)));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setActive((a) => Math.max(a - 1, 0));
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      go(items[active]);
+      open(items[active]);
+    } else if (e.key === 'Tab') {
+      e.preventDefault(); // keep focus inside the dialog
     }
   };
 
-  const showPanel = open && query.trim().length >= 2;
-  let flatIndex = -1;
+  let lastGroup = null;
 
   return (
-    <div className="search" ref={wrapRef} role="search">
-      <Search size={16} className="search-icon" aria-hidden="true" />
-      <input
-        ref={inputRef}
-        type="search"
-        value={query}
-        placeholder="Search teams, players, matches"
-        aria-label="Search CricPulse"
-        aria-expanded={showPanel}
-        autoComplete="off"
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onKeyDown={onKeyDown}
-      />
-      {query && (
-        <button type="button" className="search-clear" aria-label="Clear search" onClick={() => setQuery('')}>
-          <X size={14} />
-        </button>
-      )}
-      {!query && <kbd className="search-kbd">Ctrl K</kbd>}
+    <div className="palette-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="palette" role="dialog" aria-modal="true" aria-label="Search CricPulse" onKeyDown={onKeyDown}>
+        <div className="palette-input">
+          <Search size={18} aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            placeholder="Search matches, teams, players and news"
+            aria-label="Search"
+            aria-controls="palette-list"
+            autoComplete="off"
+            spellCheck="false"
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActive(0);
+            }}
+          />
+          <button type="button" className="palette-close" aria-label="Close search" onClick={onClose}>
+            <X size={16} />
+          </button>
+        </div>
 
-      {showPanel && (
-        <div className="search-panel" role="listbox">
-          {failed && <p className="search-note">Search is unavailable. Check that the server is running.</p>}
-          {!failed && results && items.length === 0 && (
-            <p className="search-note">Nothing found for “{query.trim()}”.</p>
-          )}
+        <div className="palette-list" id="palette-list" role="listbox" ref={listRef}>
+          {failed && <p className="palette-note">Search is unavailable. Check that the server is running.</p>}
+          {!failed && searching && results && items.length === 0 && <p className="palette-note">Nothing found for “{q}”.</p>}
+          {!failed && searching && !results && <p className="palette-note">Searching…</p>}
+
           {!failed &&
-            GROUPS.map((g) => {
-              const rows = results?.[g.key] || [];
-              if (!rows.length) return null;
+            items.map((item, i) => {
+              const header = item.group !== lastGroup ? item.group : null;
+              lastGroup = item.group;
+              const Icon = item.icon;
               return (
-                <div key={g.key} className="search-group">
-                  <div className="search-group-label">{g.label}</div>
-                  {rows.map((row) => {
-                    flatIndex += 1;
-                    const idx = flatIndex;
-                    return (
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected={idx === active}
-                        key={`${g.key}-${row.id}`}
-                        className={`search-item${idx === active ? ' is-active' : ''}`}
-                        onMouseEnter={() => setActive(idx)}
-                        onClick={() => go({ group: g, row })}
-                      >
-                        <span className="search-item-title">{g.title(row)}</span>
-                        <span className="search-item-meta">{g.meta(row)}</span>
-                      </button>
-                    );
-                  })}
+                <div key={item.key}>
+                  {header && <div className="palette-group">{header}</div>}
+                  <button
+                    type="button"
+                    role="option"
+                    tabIndex={-1}
+                    aria-selected={i === active}
+                    className={`palette-item${i === active ? ' is-active' : ''}`}
+                    onMouseMove={() => i !== active && setActive(i)}
+                    onClick={() => open(item)}
+                  >
+                    <Icon size={16} aria-hidden="true" />
+                    <span className="palette-title">{item.title}</span>
+                    {item.meta && <span className="palette-meta">{item.meta}</span>}
+                  </button>
                 </div>
               );
             })}
         </div>
-      )}
+
+        <footer className="palette-foot" aria-hidden="true">
+          <span>
+            <kbd>↑</kbd>
+            <kbd>↓</kbd> to move
+          </span>
+          <span>
+            <kbd>
+              <CornerDownLeft size={11} />
+            </kbd>{' '}
+            to open
+          </span>
+          <span>
+            <kbd>Esc</kbd> to close
+          </span>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+// Nav-bar trigger. Ctrl+K (or Cmd+K, or "/") opens the search dialog from anywhere.
+export default function SearchBox() {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef(null);
+  const { pathname } = useLocation();
+
+  const close = useCallback(() => {
+    setOpen(false);
+    triggerRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setOpen((o) => !o);
+      } else if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        setOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Stop the page behind the dialog from scrolling
+  useEffect(() => {
+    if (!open) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
+  return (
+    <div className="search">
+      <button
+        ref={triggerRef}
+        type="button"
+        className="search-trigger"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label="Search CricPulse"
+        onClick={() => setOpen(true)}
+      >
+        <Search size={16} aria-hidden="true" />
+        <span>Search teams, players, matches</span>
+        <kbd className="search-kbd">Ctrl K</kbd>
+      </button>
+      {open && createPortal(<Palette onClose={close} />, document.body)}
     </div>
   );
 }
