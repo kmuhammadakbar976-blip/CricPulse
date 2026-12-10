@@ -21,7 +21,9 @@ export const api = {
   },
 
   analytics: {
-    probability: (matchId) => http.get(`/analytics/${matchId}/probability`)
+    probability: (matchId) => http.get(`/analytics/${matchId}/probability`),
+    momentum: (matchId) => http.get(`/analytics/${matchId}/momentum`),
+    insights: (matchId) => http.get(`/analytics/${matchId}/insights`)
   },
 
   teams: {

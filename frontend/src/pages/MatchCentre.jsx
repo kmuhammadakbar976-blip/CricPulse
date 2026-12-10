@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useMatchLive } from '../hooks/useMatchLive.js';
@@ -10,9 +11,13 @@ import MatchInfo from '../components/match/MatchInfo.jsx';
 import { ErrorState } from '../components/StateViews.jsx';
 import '../styles/match-centre.css';
 
+// Charts are only downloaded when the Analytics tab is opened
+const Analytics = lazy(() => import('../components/match/Analytics.jsx'));
+
 const TABS = [
   { key: 'scorecard', label: 'Scorecard' },
   { key: 'commentary', label: 'Commentary' },
+  { key: 'analytics', label: 'Analytics' },
   { key: 'squads', label: 'Squads' },
   { key: 'info', label: 'Match info' }
 ];
@@ -83,6 +88,11 @@ export default function MatchCentre() {
       <div role="tabpanel">
         {tab === 'scorecard' && <Scorecard innings={innings} squads={squads} />}
         {tab === 'commentary' && <Commentary matchId={match.id} innings={innings} />}
+        {tab === 'analytics' && (
+          <Suspense fallback={<div className="skeleton" style={{ height: 320 }} aria-hidden="true" />}>
+            <Analytics match={match} innings={innings} />
+          </Suspense>
+        )}
         {tab === 'squads' && <Squads match={match} squads={squads} />}
         {tab === 'info' && <MatchInfo match={match} prediction={details.latestPrediction} />}
       </div>
