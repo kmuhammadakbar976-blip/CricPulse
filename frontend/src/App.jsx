@@ -11,7 +11,7 @@ import PlayerDetail from './pages/PlayerDetail.jsx';
 import News from './pages/News.jsx';
 import NewsArticle from './pages/NewsArticle.jsx';
 import Streams from './pages/Streams.jsx';
-import ComingSoon from './pages/ComingSoon.jsx';
+import Admin from './pages/Admin.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -29,7 +29,7 @@ export default function App() {
         <Route path="news" element={<News />} />
         <Route path="news/:id" element={<NewsArticle />} />
         <Route path="streams" element={<Streams />} />
-        <Route path="admin" element={<ComingSoon title="Admin console" />} />
+        <Route path="admin" element={<Admin />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
