@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Activity, CornerDownLeft, Newspaper, Radio, Search, Trophy, Tv, UserRound, Users, X } from 'lucide-react';
+import { Activity, BarChart3, CornerDownLeft, Newspaper, Radio, Search, Trophy, Tv, UserRound, Users, X } from 'lucide-react';
 import { api } from '../api/endpoints.js';
 import '../styles/palette.css';
 
@@ -45,6 +45,7 @@ const QUICK_LINKS = [
   { label: 'All matches', href: '/matches', icon: Trophy },
   { label: 'Teams', href: '/teams', icon: Users },
   { label: 'Players', href: '/players', icon: UserRound },
+  { label: 'Player stats and comparison', href: '/stats', icon: BarChart3 },
   { label: 'News', href: '/news', icon: Newspaper },
   { label: 'Streams', href: '/streams', icon: Tv }
 ];

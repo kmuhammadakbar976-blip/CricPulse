@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeftRight, Search, Trophy, X } from 'lucide-react';
 import { api } from '../api/endpoints.js';
 import { useAsync } from '../hooks/useAsync.js';
 import { asArray } from '../lib/safe.js';
@@ -50,7 +50,16 @@ export default function Players() {
 
   return (
     <div className="container page-pad">
-      <PageHeader title="Players" subtitle="Browse every player by role and team, then open a profile for career stats." />
+      <PageHeader title="Players" subtitle="Browse every player by role and team, then open a profile for career stats.">
+        <Link to="/stats" className="btn">
+          <Trophy size={15} aria-hidden="true" />
+          Leaderboards
+        </Link>
+        <Link to="/stats?view=compare" className="btn">
+          <ArrowLeftRight size={15} aria-hidden="true" />
+          Compare players
+        </Link>
+      </PageHeader>
 
       <div className="filters">
         <label className="field field-search">

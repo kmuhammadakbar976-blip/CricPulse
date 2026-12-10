@@ -38,6 +38,7 @@ export const api = {
     list: (params) => http.get('/players', { params }),
     get: (id) => http.get(`/players/${id}`),
     leaderboard: (format = 'T20') => http.get('/players/stats/leaderboard', { params: { format } }),
+    compare: (p1, p2, format = 'T20') => http.get('/players/compare', { params: { p1, p2, format } }),
     create: (body) => http.post('/players', body),
     update: (id, body) => http.put(`/players/${id}`, body),
     updateStats: (id, body) => http.put(`/players/${id}/stats`, body),

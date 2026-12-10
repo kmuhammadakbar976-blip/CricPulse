@@ -11,6 +11,7 @@ import PlayerDetail from './pages/PlayerDetail.jsx';
 import News from './pages/News.jsx';
 import NewsArticle from './pages/NewsArticle.jsx';
 import Streams from './pages/Streams.jsx';
+import Stats from './pages/Stats.jsx';
 import Admin from './pages/Admin.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="teams/:id" element={<TeamDetail />} />
         <Route path="players" element={<Players />} />
         <Route path="players/:id" element={<PlayerDetail />} />
+        <Route path="stats" element={<Stats />} />
         <Route path="news" element={<News />} />
         <Route path="news/:id" element={<NewsArticle />} />
         <Route path="streams" element={<Streams />} />

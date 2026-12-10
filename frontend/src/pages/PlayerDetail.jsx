@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarDays } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, CalendarDays } from 'lucide-react';
 import { api } from '../api/endpoints.js';
 import { useAsync } from '../hooks/useAsync.js';
 import { asArray, num, percent } from '../lib/safe.js';
@@ -109,6 +109,10 @@ export default function PlayerDetail() {
             <span className="badge badge-accent">{player.role}</span>
             <Link to={`/teams/${player.team_id}`} className="badge">
               {player.team_name}
+            </Link>
+            <Link to={`/stats?view=compare&p1=${player.id}`} className="badge">
+              <ArrowLeftRight size={12} aria-hidden="true" />
+              Compare
             </Link>
           </div>
           <h1>{player.name}</h1>
